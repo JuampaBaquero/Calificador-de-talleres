@@ -1,0 +1,69 @@
+Project calificador {
+  database_type: 'SQLite'
+}
+
+Table cursos {
+  id integer [pk, increment]
+  nombre varchar [not null]
+  periodo varchar [not null]
+  profesor varchar [not null]
+  creado_en datetime [default: `CURRENT_TIMESTAMP`]
+}
+
+Table estudiantes {
+  id integer [pk, increment]
+  codigo varchar [unique, not null]
+  nombre_completo varchar [not null]
+}
+
+Table curso_estudiantes {
+  id integer [pk, increment]
+  curso_id integer [not null, ref: > cursos.id]
+  estudiante_id integer [not null, ref: > estudiantes.id]
+}
+
+Table talleres {
+  id integer [pk, increment]
+  curso_id integer [not null, ref: > cursos.id]
+  titulo varchar
+  lenguaje_default varchar [not null]
+  comando_default varchar [not null]
+  ruta_enunciado_pdf varchar
+  ruta_entregas varchar
+}
+
+Table rubrica {
+  id integer [pk, increment]
+  taller_id integer [ref: > talleres.id]
+  titulo varchar [not null]
+  puntaje_maximo float [not null]
+}
+
+Table entregas {
+  id integer [pk, increment]
+  taller_id integer [not null, ref: > talleres.id]
+  estudiante_id integer [not null, ref: > estudiantes.id]
+  nombre_original varchar
+  ruta_entrega varchar [not null]
+  estado varchar [not null]
+  nota_final float
+  comentarios text
+  calificado_en datetime
+}
+
+Table desglose_rubrica {
+  id integer [pk, increment]
+  entrega_id integer [not null, ref: > entregas.id]
+  rubrica_id integer [not null, ref: > rubrica.id]
+  puntaje_obtenido float [not null]
+  comentarios text
+}
+
+Table archivos_entrega {
+  id integer [pk, increment]
+  entrega_id integer [not null, ref: > entregas.id]
+  nombre_archivo varchar [not null]
+  ruta_relativa varchar [not null]
+  extension varchar [not null]
+  tamano integer
+}
